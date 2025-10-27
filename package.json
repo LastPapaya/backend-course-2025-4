@@ -1,0 +1,18 @@
+{
+  "name": "backend-course-2025-4",
+  "version": "1.0.0",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js --input data/iris.json --host 127.0.0.1 --port 3000",
+    "dev": "nodemon main.js --input data/iris.json --host 127.0.0.1 --port 3000"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "fast-xml-parser": "^4.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
+
