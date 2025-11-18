@@ -1,11 +1,11 @@
-#!/usr/bin/env node
+
 import http from "http";
 import { readFile } from "fs/promises";
 import { Command } from "commander";
 import { XMLBuilder } from "fast-xml-parser";
 import url from "url";
 
-// ---------------- CLI ----------------
+//параметри
 const program = new Command();
 program
   .requiredOption("-i, --input <path>", "Path to input JSON file")
@@ -15,24 +15,22 @@ program
 program.parse(process.argv);
 const { input, host, port } = program.opts();
 
-// ---------------- XML Builder ----------------
+//xml
 const builder = new XMLBuilder({
   ignoreAttributes: false,
   format: true,
 });
 
-// ---------------- Variant 1 Handler ----------------
 function variant1_bankManagers(data, query) {
   const mfo = query.mfo === "true";
   const normal = query.normal === "true";
 
-  // Якщо JSON — це масив
+//filter
   let rows = Array.isArray(data) ? data : data?.banks || [];
 
-  // Фільтрація за працюючими банками
-  if (normal) rows = rows.filter((r) => String(r.COD_STATE) === "1");
 
-  // Формування структури для XML
+  if (normal) rows = rows.filter((r) => String(r.COD_STATE) === "1");
+//показуємо все це щастя
   const mapped = rows.map((r) => {
     const bank = {};
     if (mfo) bank.mfo_code = r.MFO;
@@ -43,8 +41,7 @@ function variant1_bankManagers(data, query) {
 
   return builder.build({ banks: { bank: mapped } });
 }
-
-// ---------------- HTTP Server ----------------
+//server
 const server = http.createServer(async (req, res) => {
   try {
     const fileContent = await readFile(input, "utf-8");
@@ -64,3 +61,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, host, () => {
   console.log(`Server listening at http://${host}:${port}`);
 });
+
+
+// node main.js --input data/bank_managers.json --host 127.0.0.1 --port 3000
